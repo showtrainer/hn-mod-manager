@@ -104,3 +104,7 @@ python build.py                                  # makes dist\HNModManager.exe a
 | `ui/` | The tkinter window, its dialogs, and drag and drop |
 
 `OUTLINE.md` has the design notes and the milestone history.
+
+## License
+
+[MIT](LICENSE). Free to use, change and share. Keep the copyright notice.
