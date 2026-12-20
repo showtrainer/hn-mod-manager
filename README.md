@@ -17,11 +17,22 @@ Mods often end up somewhere else: still zipped in Downloads, downloaded by the S
 
 ## Download
 
-Get `HNModManager.exe` from the [Releases](../../releases) page and run it. You don't need to install anything.
+1. Get `HNModManager-<version>-win64.zip` from the [latest release](../../releases/latest).
+2. Right-click it and choose **Extract All**.
+3. Open **HNModManager.exe** in the extracted folder. You don't need to install anything. Keep the `_internal` folder next to it.
 
 - Windows may show "Windows protected your PC" because the program isn't code-signed. Click **More info**, then **Run anyway**.
-- Some antivirus programs flag apps packed with PyInstaller by mistake. You can also run it from source (see below).
+- The program makes no internet connections. It only reads and writes files on your PC.
+- To remove it, delete its folder. Your mods aren't inside it.
 - [7-Zip](https://www.7-zip.org/) is optional. Install it so `.rar` and `.7z` mods can be checked and extracted (`.zip` works without it).
+
+### Checking the download
+
+Every release is built by GitHub Actions from the source code in this repository, not on anyone's PC. Each release's notes give the zip's SHA-256 checksum and a link to the build log. The build also has a signed [attestation](../../attestations) recording which commit it was built from. To check it with the [GitHub CLI](https://cli.github.com/):
+
+```
+gh attestation verify HNModManager-1.0.1-win64.zip -R showtrainer/hn-mod-manager
+```
 
 ## Using it
 
@@ -73,7 +84,7 @@ python cli.py fix [--mod NAME] [--include-optional] [-y]
 python cli.py undo [--list] [RUN]
 ```
 
-The releases only include the window version. A packed `hnmm.exe` was flagged by Microsoft Defender as a false positive, so it was taken out. You can still build it yourself with `build.py`.
+The releases only include the window version. You can build the command-line version yourself with `python build.py --cli`.
 
 Use `--game "D:\Games\Hello Neighbor"` to pick an install, `--scan DIR` to search another folder, and `--no-user-folders` to skip Downloads, Desktop and Documents.
 
@@ -87,12 +98,15 @@ python cli.py scan                               # the command line
 python -m unittest discover -s tests -t .        # the tests
 ```
 
-Build the `.exe` files:
+Build the download:
 
 ```
-pip install pyinstaller
-python build.py                                  # makes dist\HNModManager.exe and dist\hnmm.exe
+pip install -r requirements-dev.txt
+python build.py           # dist\HNModManager\ and dist\HNModManager-<version>-win64.zip
+python build.py --cli     # also dist\hnmm\, the command-line version
 ```
+
+To publish a release, add `docs/release-notes/v<version>.md`, set `__version__` in `core/__init__.py`, and push a `v<version>` tag. The release workflow builds PyInstaller's starter program from source, then builds, attests and publishes the zip.
 
 ## How it's put together
 

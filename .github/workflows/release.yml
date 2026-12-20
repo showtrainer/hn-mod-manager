@@ -1,0 +1,61 @@
+name: release
+
+# Push a tag like v1.0.1 to build the download and publish it as a GitHub release.
+# Everything in the release is built here, from the tagged source, so anyone can check
+# where it came from (see "Checking the download" in the README).
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write        # create the release
+  id-token: write        # sign the build attestation
+  attestations: write    # store it
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: Run tests
+        run: python -m unittest discover -s tests -t .
+
+      # PyInstaller's prebuilt starter program is shared by thousands of programs, so antivirus
+      # engines often flag it on sight. Compile our own copy from PyInstaller's source instead.
+      - name: Install PyInstaller, compiling its starter program from source
+        env:
+          PYINSTALLER_COMPILE_BOOTLOADER: "1"
+        run: pip install --no-binary pyinstaller -r requirements-dev.txt
+
+      - name: Build
+        run: python build.py
+
+      - name: Record where the download came from (build attestation)
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: dist/*.zip
+
+      - name: Publish the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          zip=$(ls dist/*.zip)
+          notes="docs/release-notes/${GITHUB_REF_NAME}.md"
+          sum=$(sha256sum "$zip" | cut -d' ' -f1)
+          {
+            cat "$notes"
+            echo
+            echo "### Checking the download"
+            echo
+            echo "SHA-256 of \`$(basename "$zip")\`: \`$sum\`"
+            echo
+            echo "This file was built by GitHub Actions from the source code at this tag ([build log](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}))."
+            echo "To verify it with the GitHub CLI: \`gh attestation verify $(basename "$zip") -R ${GITHUB_REPOSITORY}\`"
+          } > release-notes.md
+          gh release create "$GITHUB_REF_NAME" "$zip" --title "HN Mod Manager ${GITHUB_REF_NAME#v}" --notes-file release-notes.md
