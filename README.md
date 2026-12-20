@@ -62,16 +62,18 @@ Anything it can't fix safely by itself is listed as **needs you**, with instruct
 
 ## Command line
 
-`hnmm.exe` (or `python cli.py`) has the same features:
+`python cli.py` has the same features (see [Running from source](#running-from-source)):
 
 ```
-hnmm locate                  find the game
-hnmm scan [-v]               list every mod and how it's installed
-hnmm diagnose                show the fix plan (changes nothing)
-hnmm fix --dry-run           show the plan and run the safety checks
-hnmm fix [--mod NAME] [--include-optional] [-y]
-hnmm undo [--list] [RUN]
+python cli.py locate         find the game
+python cli.py scan [-v]      list every mod and how it's installed
+python cli.py diagnose       show the fix plan (changes nothing)
+python cli.py fix --dry-run  show the plan and run the safety checks
+python cli.py fix [--mod NAME] [--include-optional] [-y]
+python cli.py undo [--list] [RUN]
 ```
+
+The releases only include the window version. A packed `hnmm.exe` was flagged by Microsoft Defender as a false positive, so it was taken out. You can still build it yourself with `build.py`.
 
 Use `--game "D:\Games\Hello Neighbor"` to pick an install, `--scan DIR` to search another folder, and `--no-user-folders` to skip Downloads, Desktop and Documents.
 
